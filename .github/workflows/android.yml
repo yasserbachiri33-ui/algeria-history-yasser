@@ -1,0 +1,34 @@
+name: Build Android AAB
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Extract project
+        run: |
+          mkdir source
+          unzip -o *.zip -d source
+          cp -r source/. .
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Build AAB
+        run: |
+          gradle bundleRelease
+
+      - name: Save AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: Algeria-History-AAB
+          path: app/build/outputs/bundle/release/*.aab
